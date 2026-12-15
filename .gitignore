@@ -11,3 +11,6 @@ wheels/
 .env
 .env.local
 
+# Local SQLite databases (Flask instance folders)
+instance/
+

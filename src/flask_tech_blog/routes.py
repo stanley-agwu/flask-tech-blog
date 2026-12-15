@@ -1,7 +1,8 @@
 from flask import render_template, flash, redirect, url_for
 from flask_tech_blog.forms import RegistrationForm, LoginForm
 from flask_tech_blog import app, db, bcrypt
-from flask_tech_blog.models import User, Post
+from flask_tech_blog.models import User
+from flask_login import login_user
 
 posts = [
     {
@@ -43,9 +44,11 @@ def register():
 def login():
     form = LoginForm()
     if form.validate_on_submit():
-        if form.email.data == "admin@gmail.com" and form.password.data == "password":
+        user = User.query.filter_by(email=form.email.data).first()
+        if user and bcrypt.check_password_hash(user.password, form.password.data):
+            login_user(user, remember=form.remember.data)
             flash("Login Successful. You have been logged in!", "success")
             return redirect(url_for("home"))
         else:
-            flash("Login Unsuccessful. Please check username and password.", "danger")
+            flash("Login Unsuccessful. Please check email and password.", "danger")
     return render_template("login.html", title="Login", form=form)
