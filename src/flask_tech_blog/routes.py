@@ -1,6 +1,7 @@
 from flask import render_template, flash, redirect, url_for
 from flask_tech_blog.forms import RegistrationForm, LoginForm
-from flask_tech_blog import app
+from flask_tech_blog import app, db, bcrypt
+from flask_tech_blog.models import User, Post
 
 posts = [
     {
@@ -30,6 +31,10 @@ def about():
 def register():
     form = RegistrationForm()
     if form.validate_on_submit():
+        hashed_password = bcrypt.generate_password_hash(form.password.data).decode('utf-8')
+        user = User(username=form.username.data, email=form.email.data, password=hashed_password)
+        db.session.add(user)
+        db.session.commit()
         flash(f"Account created for { form.username.data }!", "success")
         return redirect(url_for("home"))
     return render_template("register.html", title="Register", form=form)
