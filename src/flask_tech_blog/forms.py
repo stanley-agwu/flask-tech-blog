@@ -2,6 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SubmitField, BooleanField, Field
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
 from flask_tech_blog.models import User
+from flask_login import current_user
 
 # bcrypt only hashes the first 72 bytes, and bcrypt>=5 raises ValueError beyond that.
 BCRYPT_MAX_PASSWORD_BYTES = 72
@@ -38,3 +39,20 @@ class LoginForm(FlaskForm):
     password = PasswordField('Password', validators=[DataRequired(), bcrypt_max_length])
     remember = BooleanField('Remember Me')
     submit = SubmitField('Login')
+
+class UpdateAccountForm(FlaskForm):
+    username = StringField('Username', validators=[DataRequired(), Length(min=2, max=50)])
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    submit = SubmitField('Update')
+
+    def validate_username(self, username: StringField) -> None:
+        if username.data != current_user.username:
+            user = User.query.filter_by(username=username.data).first()
+            if user:
+                raise ValidationError('That username is taken. Please choose a different one.')
+
+    def validate_email(self, email: StringField) -> None:
+        if email.data != current_user.username:
+            user = User.query.filter_by(email=email.data).first()
+            if user:
+                raise ValidationError('That email is taken. Please choose a different one.')
