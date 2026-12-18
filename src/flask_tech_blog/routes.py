@@ -1,5 +1,6 @@
 import secrets
 import os
+from PIL import Image
 from flask import render_template, flash, redirect, url_for, request
 from flask_tech_blog.forms import RegistrationForm, LoginForm, UpdateAccountForm
 from flask_tech_blog import app, db, bcrypt
@@ -70,8 +71,10 @@ def save_picture(form_picture):
     _, file_ext = os.path.splitext(form_picture.filename)
     filename = random_hex + file_ext
     picture_path = os.path.join(app.root_path, 'static/profile_images', filename)
-    print(picture_path)
-    form_picture.save(picture_path)
+    output_size = (125, 125)
+    resized_image = Image.open(form_picture)
+    resized_image.thumbnail(output_size)
+    resized_image.save(picture_path)
     return filename
 
 @app.route("/account", methods=["POST", "GET"])
