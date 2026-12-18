@@ -42,7 +42,7 @@
                         {{ form.email(class="form-control form-control-lg") }}
                     {% endif %}
                 </section>
-                <section class="form-group pb-3">
+                <section class="form-group">
                     {{ form.picture.label() }}
                     {{ form.picture(class="form-control-file") }}
                     {% if form.picture.errors %}
@@ -51,7 +51,7 @@
                         {% endfor %}
                     {% endif %}
                 </section>
-                <section class="form-group">
+                <section class="form-group pt-2">
                     {{ form.submit(class="btn btn-outline-info") }}
                 </section>
             </fieldset>
