@@ -51,8 +51,10 @@
                         {% endfor %}
                     {% endif %}
                 </section>
-                <section class="form-group pt-2">
+                <section class="form-group pt-2 d-flex justify-content-between">
                     {{ form.submit(class="btn btn-outline-info") }}
+                    <a class="btn btn-outline-secondary"
+                        href="{{ url_for("home")}}">Cancel</a>
                 </section>
             </fieldset>
         </form>
