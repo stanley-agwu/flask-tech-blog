@@ -1,11 +1,11 @@
 import os
 import secrets
 
-from flask import url_for
+from flask import current_app, url_for
 from flask_mail import Message
 from PIL import Image
 
-from flask_tech_blog import app, mail
+from flask_tech_blog import mail
 from flask_tech_blog.models import User
 
 
@@ -13,7 +13,9 @@ def save_picture(form_picture):
     random_hex = secrets.token_hex(8)
     _, file_ext = os.path.splitext(form_picture.filename)
     filename = random_hex + file_ext
-    picture_path = os.path.join(app.root_path, "static/profile_images", filename)
+    picture_path = os.path.join(
+        current_app.root_path, "static/profile_images", filename
+    )
     output_size = (125, 125)
     resized_image = Image.open(form_picture)
     resized_image.thumbnail(output_size)

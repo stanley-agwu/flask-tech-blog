@@ -2,11 +2,12 @@ import hashlib
 import hmac
 from datetime import UTC, datetime
 
+from flask import current_app
 from flask_login import UserMixin
 from itsdangerous import BadData
 from itsdangerous import URLSafeTimedSerializer as Serializer
 
-from flask_tech_blog import app, db, login_manager
+from flask_tech_blog import db, login_manager
 
 # How long a password-reset link stays valid.
 RESET_TOKEN_MAX_AGE_SECONDS = 1800
@@ -28,7 +29,7 @@ class User(db.Model, UserMixin):
         return hashlib.sha256(self.password.encode()).hexdigest()[:16]
 
     def get_reset_token(self) -> str:
-        s = Serializer(app.config["SECRET_KEY"])
+        s = Serializer(current_app.config["SECRET_KEY"])
         return s.dumps({"user_id": self.id, "pw": self._password_fingerprint()})
 
     @staticmethod
@@ -36,7 +37,7 @@ class User(db.Model, UserMixin):
         token: str, max_age: int = RESET_TOKEN_MAX_AGE_SECONDS
     ) -> "User | None":
         # The token only carries a signed timestamp: expiry is checked here, at load time.
-        s = Serializer(app.config["SECRET_KEY"])
+        s = Serializer(current_app.config["SECRET_KEY"])
         try:
             data = s.loads(token, max_age=max_age)
             user_id, fingerprint = data["user_id"], data["pw"]
