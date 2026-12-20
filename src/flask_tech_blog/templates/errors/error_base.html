@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{#
+  Shared markup for the error pages. Each page (403, 404, 500) overrides:
+    tone     -> colour scheme: info | warning | danger (see .error-* in main.css)
+    icon     -> an inline SVG
+    code, heading, message
+  and optionally:
+    details  -> extra context under the message
+    actions  -> the buttons; call {{ super() }} to keep the defaults
+#}
+{% block content %}
+<section class="content-section error-section error-{% block tone %}info{% endblock %}">
+    <div class="error-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">{% block icon %}{% endblock %}</svg>
+    </div>
+    <p class="error-code">{% block code %}{% endblock %}</p>
+    <h2 class="error-heading">{% block heading %}{% endblock %}</h2>
+    <p class="error-message text-muted">{% block message %}{% endblock %}</p>
+    {% block details %}{% endblock %}
+    <div class="error-actions">
+        {% block actions %}
+            <a class="btn btn-info" href="{{ url_for('main.home') }}">Back to Home</a>
+            {# Only offer "Go Back" to a page on this site, never to wherever the Referer header points. #}
+            {% if request.referrer and request.referrer.startswith(request.host_url)
+                  and request.referrer != request.url %}
+                <a class="btn btn-outline-info" href="{{ request.referrer }}">Go Back</a>
+            {% endif %}
+        {% endblock %}
+    </div>
+</section>
+{% endblock content %}

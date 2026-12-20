@@ -23,6 +23,7 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
     mail.init_app(app)
 
+    from flask_tech_blog.errors.handlers import errors
     from flask_tech_blog.main.routes import main
     from flask_tech_blog.posts.routes import posts
     from flask_tech_blog.users.routes import users
@@ -30,6 +31,7 @@ def create_app(config_class=Config):
     app.register_blueprint(users)
     app.register_blueprint(posts)
     app.register_blueprint(main)
+    app.register_blueprint(errors)
 
     # Create any missing tables. Existing tables are never altered.
     with app.app_context():

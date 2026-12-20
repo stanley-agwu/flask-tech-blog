@@ -1,0 +1,15 @@
+{% extends "errors/error_base.html" %}
+
+{% block tone %}danger{% endblock %}
+{% block icon %}<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>{% endblock %}
+{% block code %}500{% endblock %}
+{% block heading %}Something went wrong{% endblock %}
+{% block message %}
+    We hit an unexpected problem on our end. It wasn't anything you did.
+    Please try again in a moment.
+{% endblock %}
+
+{% block actions %}
+    <a class="btn btn-info" href="{{ request.url }}">Try Again</a>
+    <a class="btn btn-outline-info" href="{{ url_for('main.home') }}">Back to Home</a>
+{% endblock %}
