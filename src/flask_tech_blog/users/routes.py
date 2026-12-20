@@ -2,6 +2,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from flask_tech_blog import bcrypt, db
+from flask_tech_blog.constants import HOME
 from flask_tech_blog.models import Post, User
 from flask_tech_blog.users.forms import (
     LoginForm,
@@ -18,7 +19,7 @@ users = Blueprint("users", __name__)
 @users.route("/register", methods=["POST", "GET"])
 def register():
     if current_user.is_authenticated:
-        return redirect(url_for("home"))
+        return redirect(url_for(HOME))
     form = RegistrationForm()
     if form.validate_on_submit():
         hashed_password = bcrypt.generate_password_hash(form.password.data).decode(
@@ -30,14 +31,14 @@ def register():
         db.session.add(user)
         db.session.commit()
         flash(f"Account created for { form.username.data }!", "success")
-        return redirect(url_for("home"))
+        return redirect(url_for(HOME))
     return render_template("register.html", title="Register", form=form)
 
 
 @users.route("/login", methods=["POST", "GET"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("home"))
+        return redirect(url_for(HOME))
     form = LoginForm()
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data).first()
@@ -45,7 +46,7 @@ def login():
             login_user(user, remember=form.remember.data)
             next_page = request.args.get("next")
             # flash("Login Successful. You have been logged in!", "success")
-            return redirect(next_page) if next_page else redirect(url_for("home"))
+            return redirect(next_page) if next_page else redirect(url_for(HOME))
         else:
             flash("Login Unsuccessful. Please check email and password.", "danger")
     return render_template("login.html", title="Login", form=form)
@@ -54,7 +55,7 @@ def login():
 @users.route("/logout")
 def logout():
     logout_user()
-    return redirect(url_for("home"))
+    return redirect(url_for(HOME))
 
 
 @users.route("/account", methods=["POST", "GET"])
@@ -69,7 +70,7 @@ def account():
         current_user.email = form.email.data
         db.session.commit()
         flash("Your account has been updated successfully!", "success")
-        return redirect(url_for("account"))
+        return redirect(url_for("users.account"))
     elif request.method == "GET":
         form.username.data = current_user.username
         form.email.data = current_user.email
@@ -94,7 +95,7 @@ def user_posts(username: str):
 @users.route("/reset_password", methods=["POST", "GET"])
 def reset_request():
     if current_user.is_authenticated:
-        return redirect(url_for("home"))
+        return redirect(url_for(HOME))
     form = RequestResetForm()
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data).first()
@@ -107,21 +108,21 @@ def reset_request():
             "with instructions to reset your password.",
             "info",
         )
-        return redirect(url_for("login"))
+        return redirect(url_for("users.login"))
     return render_template("reset_request.html", title="Reset Password", form=form)
 
 
 @users.route("/reset_password/<token>", methods=["POST", "GET"])
 def reset_token(token: str):
     if current_user.is_authenticated:
-        return redirect(url_for("home"))
+        return redirect(url_for(HOME))
     user = User.verify_reset_token(token)
     if not user:
         flash(
             "That reset link is invalid, has expired, or has already been used.",
             "warning",
         )
-        return redirect(url_for("reset_request"))
+        return redirect(url_for("users.reset_request"))
     form = ResetPasswordForm()
     if form.validate_on_submit():
         hashed_password = bcrypt.generate_password_hash(form.password.data).decode(
@@ -130,5 +131,5 @@ def reset_token(token: str):
         user.password = hashed_password
         db.session.commit()
         flash("Your password has been updated! You are now able to log in.", "success")
-        return redirect(url_for("login"))
+        return redirect(url_for("users.login"))
     return render_template("reset_token.html", title="Reset Password", form=form)
