@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 from datetime import UTC, datetime
 from itsdangerous import BadData, URLSafeTimedSerializer as Serializer
 from flask_login import UserMixin
@@ -15,9 +17,16 @@ class User(db.Model, UserMixin):
     password = db.Column(db.String(60), nullable=False)
     posts = db.relationship('Post', backref='author', lazy=True)
 
+    def _password_fingerprint(self) -> str:
+        # Changes whenever the password does (bcrypt re-salts every hash, even for
+        # the same password), so a reset voids every link issued before it: links
+        # are single-use. Hashed because the token is signed, not encrypted: anyone
+        # holding it can read the payload, so it must not carry bcrypt hash material.
+        return hashlib.sha256(self.password.encode()).hexdigest()[:16]
+
     def get_reset_token(self) -> str:
         s = Serializer(app.config['SECRET_KEY'])
-        return s.dumps({'user_id': self.id})
+        return s.dumps({'user_id': self.id, 'pw': self._password_fingerprint()})
 
     @staticmethod
     def verify_reset_token(token: str,
@@ -25,11 +34,17 @@ class User(db.Model, UserMixin):
         # The token only carries a signed timestamp: expiry is checked here, at load time.
         s = Serializer(app.config['SECRET_KEY'])
         try:
-            user_id = s.loads(token, max_age=max_age)['user_id']
+            data = s.loads(token, max_age=max_age)
+            user_id, fingerprint = data['user_id'], data['pw']
         except (BadData, KeyError, TypeError):
             # BadData covers tampered, malformed and expired (SignatureExpired) tokens.
             return None
-        return db.session.get(User, user_id)
+        user = db.session.get(User, user_id)
+        # A fingerprint mismatch means the password changed since the link was
+        # issued, i.e. this link (or a later one) has already been used.
+        if user is None or not hmac.compare_digest(fingerprint, user._password_fingerprint()):
+            return None
+        return user
 
     def __repr__(self) -> str:
         return f"User('{self.username}', '{self.email}', '{self.image_file}')"
