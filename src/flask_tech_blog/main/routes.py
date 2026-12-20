@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request
 
 from flask_tech_blog.models import Post
 
-main = Blueprint("users", __name__)
+main = Blueprint("main", __name__)
 
 
 @main.route("/")

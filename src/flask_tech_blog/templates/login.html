@@ -45,10 +45,10 @@
     </div>
     <section class="border-top pt-3 d-flex justify-content-between">
         <small class="text-muted ml-2">
-            <a href="{{ url_for('reset_request')}}">Forgot Password?</a>
+            <a href="{{ url_for('users.reset_request')}}">Forgot Password?</a>
         </small>
         <small class="text-muted">
-            Need an account? <a class="ml-2" href="{{ url_for("register") }}">Sign Up Now!</a>
+            Need an account? <a class="ml-2" href="{{ url_for("users.register") }}">Sign Up Now!</a>
         </small>
     </section>
 {% endblock content %}
