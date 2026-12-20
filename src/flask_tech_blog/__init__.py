@@ -26,7 +26,13 @@ app.config["MAIL_PASSWORD"] = os.environ.get("EMAIL_PASSWORD")
 app.config["MAIL_DEFAULT_SENDER"] = os.environ.get("EMAIL_USER")
 mail = Mail(app)
 
-from flask_tech_blog import models, routes  # noqa: E402, F401
+from flask_tech_blog.main.routes import main
+from flask_tech_blog.posts.routes import posts
+from flask_tech_blog.users.routes import users
+
+app.register_blueprint(users)
+app.register_blueprint(posts)
+app.register_blueprint(main)
 
 # Create any missing tables. Existing tables are never altered.
 with app.app_context():
