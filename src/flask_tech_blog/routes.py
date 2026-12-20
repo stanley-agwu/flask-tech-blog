@@ -174,7 +174,7 @@ def reset_token(token: str):
         return redirect(url_for('home'))
     user = User.verify_reset_token(token)
     if not user:
-        flash('That is an invalid or expired token.', 'warning')
+        flash('That reset link is invalid, has expired, or has already been used.', 'warning')
         return redirect(url_for('reset_request'))
     form = ResetPasswordForm()
     if form.validate_on_submit():
