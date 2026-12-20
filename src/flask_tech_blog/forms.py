@@ -62,3 +62,15 @@ class PostForm(FlaskForm):
     title = StringField('Title', validators=[DataRequired()])
     content = TextAreaField('Content', validators=[DataRequired()])
     submit = SubmitField('Post')
+
+class RequestResetForm(FlaskForm):
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    submit = SubmitField('Request Password Reset')
+    # No "does this email exist?" validator on purpose: reset_request answers
+    # the same way for known and unknown emails.
+
+class ResetPasswordForm(FlaskForm):
+    password = PasswordField('Password', validators=[DataRequired(), bcrypt_max_length])
+    confirm_password = PasswordField('Confirm Password',
+                        validators=[DataRequired(), EqualTo("password")])
+    submit = SubmitField('Reset Password')
