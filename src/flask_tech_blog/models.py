@@ -1,8 +1,10 @@
 from datetime import UTC, datetime
-
+from itsdangerous import BadData, URLSafeTimedSerializer as Serializer
 from flask_login import UserMixin
+from flask_tech_blog import db, login_manager, app
 
-from flask_tech_blog import db, login_manager
+# How long a password-reset link stays valid.
+RESET_TOKEN_MAX_AGE_SECONDS = 1800
 
 
 class User(db.Model, UserMixin):
@@ -12,6 +14,22 @@ class User(db.Model, UserMixin):
     image_file = db.Column(db.String(20), nullable=False, default='default.jpg')
     password = db.Column(db.String(60), nullable=False)
     posts = db.relationship('Post', backref='author', lazy=True)
+
+    def get_reset_token(self) -> str:
+        s = Serializer(app.config['SECRET_KEY'])
+        return s.dumps({'user_id': self.id})
+
+    @staticmethod
+    def verify_reset_token(token: str,
+                           max_age: int = RESET_TOKEN_MAX_AGE_SECONDS) -> 'User | None':
+        # The token only carries a signed timestamp: expiry is checked here, at load time.
+        s = Serializer(app.config['SECRET_KEY'])
+        try:
+            user_id = s.loads(token, max_age=max_age)['user_id']
+        except (BadData, KeyError, TypeError):
+            # BadData covers tampered, malformed and expired (SignatureExpired) tokens.
+            return None
+        return db.session.get(User, user_id)
 
     def __repr__(self) -> str:
         return f"User('{self.username}', '{self.email}', '{self.image_file}')"
