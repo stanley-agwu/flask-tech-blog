@@ -1,0 +1,29 @@
+{% extends "errors/error_base.html" %}
+
+{% block tone %}warning{% endblock %}
+{% block icon %}<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><line x1="12" y1="15" x2="12" y2="17"/>{% endblock %}
+{% block code %}403{% endblock %}
+{% block heading %}Access denied{% endblock %}
+{% block message %}
+    You don't have permission to view or change this page.
+{% endblock %}
+
+{% block details %}
+    {% if current_user.is_authenticated %}
+        <p class="error-hint">
+            You're signed in as <strong>{{ current_user.username }}</strong>.
+            Only a post's author can edit or delete it.
+        </p>
+    {% else %}
+        <p class="error-hint">Signing in with the right account may give you access.</p>
+    {% endif %}
+{% endblock %}
+
+{% block actions %}
+    {{ super() }}
+    {% if current_user.is_authenticated %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('users.account') }}">My Account</a>
+    {% else %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('users.login') }}">Log In</a>
+    {% endif %}
+{% endblock %}
