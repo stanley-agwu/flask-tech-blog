@@ -1,6 +1,25 @@
 {% extends "layout.html" %}
+{% from "_follow.html" import follow_button %}
 {% block content %}
-    <h2 class="mb-3 fs-3">Posts by {{user.username}} ({{ posts.total }})</h2>
+    <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+        <div>
+            <h2 class="mb-1 fs-3">Posts by {{user.username}} ({{ posts.total }})</h2>
+            {% set follower_count = user.follower_count() %}
+            <small class="text-muted">
+                {{ follower_count }} follower{{ 's' if follower_count != 1 }}
+                &middot; {{ user.following_count() }} following
+            </small>
+        </div>
+        {% if form %}
+            {% if current_user.id != user.id %}
+                {{ follow_button(form, user.username, following=is_following,
+                                 back=request.full_path.rstrip('?'),
+                                 btn_class='btn-outline-secondary' if is_following else 'btn-info') }}
+            {% endif %}
+        {% else %}
+            <a class="btn btn-sm btn-outline-info" href="{{ url_for('users.login', next=request.path) }}">Log in to follow</a>
+        {% endif %}
+    </div>
     {% for post in posts.items %}
         <article class="media content-section">
           <img class="rounded-circle article-img"

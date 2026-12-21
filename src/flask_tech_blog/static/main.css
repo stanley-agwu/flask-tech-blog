@@ -86,6 +86,139 @@ a.article-title:hover {
   font-weight: 500;
 }
 
+/* Sidebar (templates/_sidebar.html) */
+.sidebar-section {
+  padding: 14px 18px;
+}
+
+.sidebar-name {
+  font-size: 1.4rem;
+}
+
+.sidebar-heading {
+  margin-bottom: 0.6rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.sidebar-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.sidebar-avatar-lg {
+  width: 56px;
+  height: 56px;
+}
+
+.sidebar-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 0.75rem;
+  border-top: 1px solid #e3e3e3;
+  border-bottom: 1px solid #e3e3e3;
+  text-align: center;
+}
+
+.sidebar-stats-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.sidebar-stats > * {
+  padding: 0.5rem 0;
+  color: inherit;
+}
+
+.sidebar-stats > a:hover {
+  background: #f4f6f8;
+  text-decoration: none;
+}
+
+.sidebar-stats strong {
+  display: block;
+  font-size: 1.15rem;
+  color: #5f788a;
+}
+
+.sidebar-stats span {
+  font-size: 0.75rem;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sidebar-new-posts {
+  display: block;
+  margin-bottom: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border-left: 3px solid #5f788a;
+  border-radius: 3px;
+  background: #e9eef2;
+  color: #3d5566;
+  font-size: 0.875rem;
+}
+
+.sidebar-new-posts:hover {
+  color: #2b3f4d;
+  text-decoration: none;
+}
+
+.sidebar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sidebar-list {
+  margin-bottom: 0;
+}
+
+.sidebar-list li {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.sidebar-list li:last-child {
+  border-bottom: 0;
+}
+
+.sidebar-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+.cal-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.cal-grid th {
+  font-weight: 500;
+  color: #6c757d;
+}
+
+.cal-grid td {
+  padding: 4px 0;
+  border-radius: 3px;
+  color: #6c757d;
+}
+
+.cal-grid td.cal-active {
+  background: #5f788a;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: default;
+}
+
+.cal-grid td.cal-today {
+  box-shadow: inset 0 0 0 2px #428bca;
+}
+
 /* Error pages (templates/errors/) */
 .error-info    { --error-tone: #5f788a; --error-tint: #e9eef2; } /* 404: site steel */
 .error-warning { --error-tone: #a86f00; --error-tint: #fdf3df; } /* 403 */

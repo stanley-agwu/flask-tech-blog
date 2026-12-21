@@ -58,18 +58,10 @@
                     {% endwith %}
                     {% block content %}{% endblock %}
                 </div>
-                <div class="col-md-4">
-                    <div class="content-section">
-                        <h3>Our Sidebar</h3>
-                        <p class='text-muted'>Tech discussions and researches.</p>
-                        <ul class="list-group">
-                            <li class="list-group-item list-group-item-light">Latest Posts</li>
-                            <li class="list-group-item list-group-item-light">Announcements</li>
-                            <li class="list-group-item list-group-item-light">Calendars</li>
-                            <li class="list-group-item list-group-item-light">More ...</li>
-                        </ul>
-                    </div>
-                </div>
+                <aside class="col-md-4" aria-label="Sidebar">
+                    {# Pages can override this block (errors/500.html leaves it empty). #}
+                    {% block sidebar %}{% include "_sidebar.html" %}{% endblock %}
+                </aside>
             </div>
         </main>
 

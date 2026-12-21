@@ -1,0 +1,17 @@
+{#
+  Follow / Unfollow button. Used by _sidebar.html and user_posts.html.
+    form      -> a users.forms.FollowForm
+    back      -> path to return to afterwards (users.utils.safe_next checks it)
+  The fields render with id=False: one page can hold several of these forms.
+#}
+{% macro follow_button(form, username, following=False, back="", btn_class="btn-outline-info") %}
+    <form method="POST"
+        action="{{ url_for('users.unfollow' if following else 'users.follow', username=username) }}">
+        {# No csrf_token field exists when WTF_CSRF_ENABLED is off (e.g. in tests). #}
+        {% if form.csrf_token is defined %}{{ form.csrf_token(id=False) }}{% endif %}
+        {{ form.next(id=False, value=back) }}
+        <button type="submit" class="btn btn-sm {{ btn_class }}">
+            {{ "Unfollow" if following else "Follow" }}
+        </button>
+    </form>
+{% endmacro %}
