@@ -1,8 +1,17 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask_login import current_user, login_required
 
 from flask_tech_blog import db
-from flask_tech_blog.constants import HOME
+from flask_tech_blog.constants import HOME, RECENTLY_VIEWED, RECENTLY_VIEWED_MAX
 from flask_tech_blog.models import Post
 from flask_tech_blog.posts.forms import PostForm
 
@@ -29,6 +38,11 @@ def new_post():
 @posts.route("/post/<int:post_id>")
 def post(post_id: int):
     post = Post.query.get_or_404(post_id)
+    # Move this post to the front of the visitor's history. One extra id is kept
+    # because the sidebar hides the post being read, and should still list
+    # RECENTLY_VIEWED_MAX others. Reassigning (not mutating) marks the session dirty.
+    earlier = [i for i in session.get(RECENTLY_VIEWED, []) if i != post.id]
+    session[RECENTLY_VIEWED] = [post.id, *earlier][: RECENTLY_VIEWED_MAX + 1]
     return render_template("post.html", title=post.title, post=post)
 
 

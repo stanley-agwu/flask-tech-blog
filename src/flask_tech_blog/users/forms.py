@@ -4,6 +4,7 @@ from flask_wtf.file import FileAllowed, FileField
 from wtforms import (
     BooleanField,
     Field,
+    HiddenField,
     PasswordField,
     StringField,
     SubmitField,
@@ -86,6 +87,12 @@ class RequestResetForm(FlaskForm):
     submit = SubmitField("Request Password Reset")
     # No "does this email exist?" validator on purpose: reset_request answers
     # the same way for known and unknown emails.
+
+
+class FollowForm(FlaskForm):
+    # Follow / unfollow carry no data: the form exists for its CSRF token, plus
+    # the page to return to afterwards (checked with users.utils.safe_next).
+    next = HiddenField()
 
 
 class ResetPasswordForm(FlaskForm):
