@@ -6,11 +6,32 @@ from flask import current_app
 from flask_login import UserMixin
 from itsdangerous import BadData
 from itsdangerous import URLSafeTimedSerializer as Serializer
+from sqlalchemy import exists, func, select
 
 from flask_tech_blog import db, login_manager
 
 # How long a password-reset link stays valid.
 RESET_TOKEN_MAX_AGE_SECONDS = 1800
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def as_utc(dt: datetime | None) -> datetime | None:
+    # SQLite drops tzinfo on the way in, so stored datetimes come back naive even
+    # though they were written as UTC. Re-attach it so they compare with aware ones.
+    if dt is None or dt.tzinfo is not None:
+        return dt
+    return dt.replace(tzinfo=UTC)
+
+
+# Who follows whom: one row per (follower, followed) pair.
+followers_table = db.Table(
+    "followers",
+    db.Column("follower_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
+    db.Column("followed_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
+)
 
 
 class User(db.Model, UserMixin):
@@ -19,7 +40,63 @@ class User(db.Model, UserMixin):
     email = db.Column(db.String(100), unique=True, nullable=False)
     image_file = db.Column(db.String(20), nullable=False, default="default.jpg")
     password = db.Column(db.String(60), nullable=False)
+    # NULL for accounts that predate this column: their join date isn't known.
+    date_joined = db.Column(db.DateTime, nullable=True, default=utc_now)
+    # Updated (throttled) on each request; see users.routes.track_last_seen.
+    last_seen = db.Column(db.DateTime, nullable=True)
     posts = db.relationship("Post", backref="author", lazy=True)
+    # The users this user follows, and the users following this user.
+    followed = db.relationship(
+        "User",
+        secondary=followers_table,
+        primaryjoin=id == followers_table.c.follower_id,
+        secondaryjoin=id == followers_table.c.followed_id,
+        back_populates="followers",
+    )
+    followers = db.relationship(
+        "User",
+        secondary=followers_table,
+        primaryjoin=id == followers_table.c.followed_id,
+        secondaryjoin=id == followers_table.c.follower_id,
+        back_populates="followed",
+    )
+
+    def is_following(self, user: "User") -> bool:
+        # An EXISTS query, so checking doesn't load the whole followed list.
+        stmt = select(
+            exists().where(
+                followers_table.c.follower_id == self.id,
+                followers_table.c.followed_id == user.id,
+            )
+        )
+        return db.session.execute(stmt).scalar_one()
+
+    def follow(self, user: "User") -> None:
+        if user.id != self.id and not self.is_following(user):
+            self.followed.append(user)
+
+    def unfollow(self, user: "User") -> None:
+        if self.is_following(user):
+            self.followed.remove(user)
+
+    def follower_count(self) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(followers_table)
+            .where(followers_table.c.followed_id == self.id)
+        )
+        return db.session.execute(stmt).scalar_one()
+
+    def following_count(self) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(followers_table)
+            .where(followers_table.c.follower_id == self.id)
+        )
+        return db.session.execute(stmt).scalar_one()
+
+    def post_count(self) -> int:
+        return Post.query.filter_by(user_id=self.id).count()
 
     def _password_fingerprint(self) -> str:
         # Changes whenever the password does (bcrypt re-salts every hash, even for

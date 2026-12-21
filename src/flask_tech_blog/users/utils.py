@@ -1,5 +1,6 @@
 import os
 import secrets
+from urllib.parse import urlsplit
 
 from flask import current_app, url_for
 from flask_mail import Message
@@ -21,6 +22,24 @@ def save_picture(form_picture):
     resized_image.thumbnail(output_size)
     resized_image.save(picture_path)
     return filename
+
+
+def safe_next(target: str | None) -> str | None:
+    """Return target if it is a path on this site, else None.
+
+    Guards redirects that take a user-supplied "next" URL, so a crafted link
+    can't bounce users to another site (an open redirect).
+    """
+    # "//good.com" and "/\good.com" are protocol-relative: browsers treat them
+    # as another host, so only a single leading "/" and no backslash will do.
+    if not target or not target.startswith("/") or target.startswith("//"):
+        return None
+    if "\\" in target:
+        return None
+    parts = urlsplit(target)
+    if parts.scheme or parts.netloc:
+        return None
+    return target
 
 
 def send_reset_email(user: User):
