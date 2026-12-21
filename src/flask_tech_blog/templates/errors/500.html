@@ -13,3 +13,6 @@
     <a class="btn btn-info" href="{{ request.url }}">Try Again</a>
     <a class="btn btn-outline-info" href="{{ url_for('main.home') }}">Back to Home</a>
 {% endblock %}
+
+{# No sidebar: its queries could fail again if the database is what broke. #}
+{% block sidebar %}{% endblock %}

@@ -1,0 +1,162 @@
+{#
+  The sidebar, included by layout.html. Data comes from sidebar() (main/sidebar.py):
+  every section is personal for a logged-in user and site-wide for a guest.
+#}
+{% from "_follow.html" import follow_button %}
+{% set sb = sidebar() %}
+{% set logged_in = current_user.is_authenticated %}
+{# Where Follow buttons return to; full_path ends in "?" when there's no query. #}
+{% set back = request.full_path.rstrip('?') %}
+
+{# 1. Dashboard #}
+<section class="content-section sidebar-section">
+    {% set d = sb.dashboard %}
+    {% if logged_in %}
+        <div class="media align-items-center mb-3">
+            <img class="rounded-circle sidebar-avatar-lg mr-3"
+                src="{{ url_for('static', filename='profile_images/' + current_user.image_file) }}"
+                alt="{{ current_user.username }}">
+            <div class="media-body">
+                <h3 class="sidebar-name mb-0">{{ current_user.username }}</h3>
+                {% if d.member_since %}
+                    <small class="text-muted">Member since {{ d.member_since.strftime('%b %Y') }}</small>
+                {% endif %}
+            </div>
+        </div>
+        <div class="sidebar-stats">
+            <a href="{{ url_for('users.user_posts', username=current_user.username) }}">
+                <strong>{{ d.post_count }}</strong><span>Post{{ 's' if d.post_count != 1 }}</span>
+            </a>
+            <div><strong>{{ d.follower_count }}</strong><span>Follower{{ 's' if d.follower_count != 1 }}</span></div>
+            <div><strong>{{ d.following_count }}</strong><span>Following</span></div>
+        </div>
+        {% if d.new_posts %}
+            <a class="sidebar-new-posts" href="{{ url_for('main.home') }}">
+                {{ d.new_posts }} new post{{ 's' if d.new_posts != 1 }} since your last visit
+            </a>
+        {% endif %}
+        <div class="sidebar-actions">
+            <a class="btn btn-sm btn-info" href="{{ url_for('posts.new_post') }}">New Post</a>
+            <a class="btn btn-sm btn-outline-secondary"
+                href="{{ url_for('users.user_posts', username=current_user.username) }}">My Posts</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('users.account') }}">Account</a>
+        </div>
+    {% else %}
+        <h3 class="sidebar-name">Welcome</h3>
+        <p class="text-muted small">
+            Tech discussions and researches. Log in to follow authors and make this sidebar yours.
+        </p>
+        <div class="sidebar-stats sidebar-stats-2">
+            <div><strong>{{ d.post_count }}</strong><span>Post{{ 's' if d.post_count != 1 }}</span></div>
+            <div><strong>{{ d.author_count }}</strong><span>Author{{ 's' if d.author_count != 1 }}</span></div>
+        </div>
+        <div class="sidebar-actions">
+            <a class="btn btn-sm btn-info" href="{{ url_for('users.login') }}">Login</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('users.register') }}">Register</a>
+        </div>
+    {% endif %}
+</section>
+
+{# 2. Latest posts: from followed authors, else site-wide #}
+<section class="content-section sidebar-section">
+    <h4 class="sidebar-heading">{{ "From people you follow" if sb.latest.personal else "Latest posts" }}</h4>
+    {% if sb.latest.posts %}
+        <ul class="list-unstyled sidebar-list">
+            {% for post in sb.latest.posts %}
+                <li>
+                    <a href="{{ url_for('posts.post', post_id=post.id) }}">{{ post.title }}</a>
+                    <small class="d-block text-muted">
+                        {{ post.author.username }} &middot; {{ post.date_created.strftime('%b %d, %Y') }}
+                    </small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted small mb-0">No posts yet.</p>
+    {% endif %}
+    {% if logged_in and not sb.latest.personal %}
+        <p class="sidebar-hint">Follow authors to personalize this list.</p>
+    {% endif %}
+</section>
+
+{# 3. Who to follow (users) / Top authors (guests) #}
+<section class="content-section sidebar-section">
+    <h4 class="sidebar-heading">{{ "Who to follow" if logged_in else "Top authors" }}</h4>
+    {% if sb.authors %}
+        <ul class="list-unstyled sidebar-list">
+            {% for row in sb.authors %}
+                <li class="media align-items-center">
+                    <img class="rounded-circle sidebar-avatar mr-2"
+                        src="{{ url_for('static', filename='profile_images/' + row.user.image_file) }}"
+                        alt="{{ row.user.username }}">
+                    <div class="media-body">
+                        <a href="{{ url_for('users.user_posts', username=row.user.username) }}">{{ row.user.username }}</a>
+                        <small class="d-block text-muted">{{ row.post_count }} post{{ 's' if row.post_count != 1 }}</small>
+                    </div>
+                    {% if sb.follow_form %}
+                        {{ follow_button(sb.follow_form, row.user.username, back=back) }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% elif logged_in %}
+        <p class="text-muted small mb-0">You're following every active author.</p>
+    {% else %}
+        <p class="text-muted small mb-0">No authors yet.</p>
+    {% endif %}
+</section>
+
+{# 4. Recently viewed (this browser session) #}
+<section class="content-section sidebar-section">
+    <h4 class="sidebar-heading">Recently viewed</h4>
+    {% if sb.recently_viewed %}
+        <ul class="list-unstyled sidebar-list">
+            {% for post in sb.recently_viewed %}
+                <li>
+                    <a href="{{ url_for('posts.post', post_id=post.id) }}">{{ post.title }}</a>
+                    <small class="d-block text-muted">{{ post.author.username }}</small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted small mb-0">Posts you open will appear here.</p>
+    {% endif %}
+</section>
+
+{# 5. Posting calendar: your days (users) / everyone's (guests), current month #}
+{% set cal = sb.calendar %}
+<section class="content-section sidebar-section">
+    <h4 class="sidebar-heading">{{ "Your posting activity" if logged_in else "Community activity" }}</h4>
+    <p class="text-muted small mb-2">{{ cal.title }}</p>
+    <table class="cal-grid">
+        <thead>
+            <tr>
+                {% for weekday in cal.weekdays %}<th scope="col">{{ weekday }}</th>{% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for week in cal.weeks %}
+                <tr>
+                    {% for day in week %}
+                        {% if day == 0 %}
+                            <td></td>
+                        {% else %}
+                            {% set count = cal.posts_per_day.get(day, 0) %}
+                            <td class="{{ 'cal-active' if count }} {{ 'cal-today' if day == cal.today }}"
+                                {% if count %}title="{{ count }} post{{ 's' if count != 1 }}"{% endif %}
+                                {% if day == cal.today %}aria-current="date"{% endif %}>{{ day }}</td>
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="sidebar-hint">
+        {% if logged_in %}
+            You posted on {{ cal.active_days }} day{{ 's' if cal.active_days != 1 }} this month.
+        {% else %}
+            {{ cal.total_posts }} post{{ 's' if cal.total_posts != 1 }}
+            on {{ cal.active_days }} day{{ 's' if cal.active_days != 1 }} this month.
+        {% endif %}
+    </p>
+</section>
