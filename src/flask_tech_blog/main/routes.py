@@ -1,8 +1,16 @@
 from flask import Blueprint, render_template, request
 
+from flask_tech_blog.main.sidebar import build_sidebar
 from flask_tech_blog.models import Post
 
 main = Blueprint("main", __name__)
+
+
+@main.app_context_processor
+def inject_sidebar() -> dict:
+    # The function itself, not its result: templates call sidebar(), so pages
+    # that don't render the sidebar (the 500 page) run none of its queries.
+    return {"sidebar": build_sidebar}
 
 
 @main.route("/")
