@@ -1,7 +1,14 @@
 from flask import Blueprint, render_template, request
+from flask_login import current_user
 
+from flask_tech_blog.main.about import (
+    community_overview,
+    followed_among,
+    getting_started,
+)
 from flask_tech_blog.main.sidebar import build_sidebar
-from flask_tech_blog.models import Post
+from flask_tech_blog.models import RESET_TOKEN_MAX_AGE_SECONDS, Post
+from flask_tech_blog.users.forms import FollowForm
 
 main = Blueprint("main", __name__)
 
@@ -25,4 +32,16 @@ def home():
 
 @main.route("/about")
 def about():
-    return render_template("about.html", title="About")
+    community = community_overview()
+    logged_in = current_user.is_authenticated
+    return render_template(
+        "about.html",
+        title="About",
+        community=community,
+        steps=getting_started(current_user),
+        # Guests get no Follow buttons, so no form (and no CSRF session cookie).
+        follow_form=FollowForm() if logged_in else None,
+        following=followed_among(current_user, community["top_authors"]),
+        # The FAQ quotes this, so it stays right if the token lifetime changes.
+        reset_minutes=RESET_TOKEN_MAX_AGE_SECONDS // 60,
+    )

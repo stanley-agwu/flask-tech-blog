@@ -20,7 +20,7 @@ def build_sidebar() -> dict:
     return {
         "dashboard": _dashboard(user),
         "latest": _latest_posts(user),
-        "authors": _suggested_authors(user),
+        "authors": suggested_authors(user),
         "recently_viewed": _recently_viewed(),
         "calendar": _calendar(user),
         "follow_form": FollowForm(formdata=None) if user else None,
@@ -80,8 +80,10 @@ def _latest_posts(user: User | None) -> dict:
     return {"posts": posts, "personal": False}
 
 
-def _suggested_authors(user: User | None) -> list[dict]:
+def suggested_authors(user: User | None, limit: int = SIDEBAR_LIMIT) -> list[dict]:
     # Authors ranked by how much they've written; users with no posts are left out.
+    # With a user: minus themselves and whoever they already follow. Also used by
+    # the About page (main/about.py) for its top contributors.
     post_count = func.count(Post.id).label("post_count")
     stmt = (
         select(User, post_count)
@@ -94,7 +96,7 @@ def _suggested_authors(user: User | None) -> list[dict]:
             followers_table.c.follower_id == user.id
         )
         stmt = stmt.where(User.id != user.id, User.id.not_in(already_followed))
-    rows = db.session.execute(stmt.limit(SIDEBAR_LIMIT)).all()
+    rows = db.session.execute(stmt.limit(limit)).all()
     return [{"user": author, "post_count": count} for author, count in rows]
 
 
@@ -124,7 +126,7 @@ def _calendar(user: User | None) -> dict:
     )
     if user is not None:
         stmt = stmt.where(Post.user_id == user.id)
-    posts_per_day = Counter(as_utc(created).day for created in db.session.scalars(stmt))
+    posts_per_day = Counter(created.day for created in db.session.scalars(stmt))
 
     return {
         "title": now.strftime("%B %Y"),

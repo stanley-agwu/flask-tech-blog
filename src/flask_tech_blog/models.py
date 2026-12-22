@@ -40,12 +40,9 @@ class User(db.Model, UserMixin):
     email = db.Column(db.String(100), unique=True, nullable=False)
     image_file = db.Column(db.String(20), nullable=False, default="default.jpg")
     password = db.Column(db.String(60), nullable=False)
-    # NULL for accounts that predate this column: their join date isn't known.
     date_joined = db.Column(db.DateTime, nullable=True, default=utc_now)
-    # Updated (throttled) on each request; see users.routes.track_last_seen.
     last_seen = db.Column(db.DateTime, nullable=True)
     posts = db.relationship("Post", backref="author", lazy=True)
-    # The users this user follows, and the users following this user.
     followed = db.relationship(
         "User",
         secondary=followers_table,
