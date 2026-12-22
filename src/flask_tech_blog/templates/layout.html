@@ -46,7 +46,8 @@
         </header>
         <main role="main" class="container">
             <div class="row">
-                <div class="col-md-8">
+                {# A page can widen itself with main_class and drop the aside (about.html). #}
+                <div class="{% block main_class %}col-md-8{% endblock %}">
                     {% with messages = get_flashed_messages(with_categories=True) %}
                     {% if messages %}
                     {% for category, message in messages %}
@@ -58,10 +59,12 @@
                     {% endwith %}
                     {% block content %}{% endblock %}
                 </div>
+                {% block aside %}
                 <aside class="col-md-4" aria-label="Sidebar">
                     {# Pages can override this block (errors/500.html leaves it empty). #}
                     {% block sidebar %}{% include "_sidebar.html" %}{% endblock %}
                 </aside>
+                {% endblock %}
             </div>
         </main>
 
